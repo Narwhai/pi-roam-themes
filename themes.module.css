@@ -1,0 +1,216 @@
+/* The browser resolves light-dark() from Pi's existing color-scheme, including System changes. */
+[data-roman-palette="flexoki"] {
+	/* Steph Ango's Flexoki, with a deeper cyan for white button labels. See LICENSE-Flexoki. */
+	--roman-canvas: light-dark(#fffcf0, #100f0f);
+	--roman-surface: light-dark(#f2f0e5, #1c1b1a);
+	--roman-ink: light-dark(#100f0f, #e6e4d9);
+	--roman-muted: light-dark(#575653, #b7b5ac);
+	--roman-link: light-dark(#1c6c66, #5abdac);
+	--roman-action: light-dark(#1c6c66, #207b73);
+}
+
+[data-roman-palette="iris"] {
+	--roman-canvas: light-dark(#f8f8ff, #171629);
+	--roman-surface: light-dark(#ededfb, #211f38);
+	--roman-ink: light-dark(#24203c, #efedff);
+	--roman-muted: light-dark(#555374, #b9b6d6);
+	--roman-link: light-dark(#5840b5, #bbaaff);
+	--roman-action: light-dark(#634bc4, #765bd9);
+}
+
+[data-roman-palette="ember"] {
+	--roman-canvas: light-dark(#fff8f3, #201817);
+	--roman-surface: light-dark(#f8ebe2, #2c211f);
+	--roman-ink: light-dark(#38221e, #ffefe4);
+	--roman-muted: light-dark(#71544c, #d1b4a8);
+	--roman-link: light-dark(#9d3918, #ffa879);
+	--roman-action: light-dark(#a63e1b, #c25128);
+}
+
+/* Leftovers: the active Hugo theme's palette.css and main.css, including the neutral surface mixes. */
+[data-roman-palette="leftovers"] {
+	--roman-canvas: light-dark(#fffaf6, #242627);
+	--roman-neutral: light-dark(#859495, #60797c);
+	--roman-surface: color-mix(in oklab, var(--roman-neutral) 10%, var(--roman-canvas));
+	--roman-ink: light-dark(#1b2324, #e4eced);
+	--roman-muted: light-dark(#404d4e, #b4cccf);
+	--roman-link: light-dark(#005c57, #55e1d1);
+	--roman-action: var(--roman-link);
+	--roman-on-action: light-dark(#fff, #002a26);
+	--roman-secondary: light-dark(#8d136e, #fface6);
+	--roman-focus: light-dark(#a71985, #fa82d6);
+	--roman-outline: color-mix(in oklab, var(--roman-neutral) 45%, var(--roman-canvas));
+	--roman-selection: light-dark(
+		color-mix(in oklab, #deb1d2 70%, var(--roman-canvas)),
+		color-mix(in oklab, #8c176d 60%, var(--roman-canvas))
+	);
+}
+
+/* Bolis: color-palette.json values, using Noctalia's primary and panel roles. */
+[data-roman-palette="bolis"] {
+	--roman-canvas: light-dark(#edeeef, #0b0b0c);
+	--roman-surface: light-dark(#dee0e2, #18191a);
+	--roman-ink: light-dark(#0b0b0c, #edeeef);
+	--roman-muted: light-dark(#4b5257, #98a0a5);
+	--roman-link: light-dark(#155fca, #3d85f3);
+	--roman-action: var(--roman-link);
+	--roman-on-action: var(--roman-canvas);
+	--roman-secondary: light-dark(#8000fa, #9560fd);
+	--roman-focus: var(--roman-link);
+	--roman-outline: light-dark(#c0c4c9, #2e3134);
+	--roman-selection: var(--roman-outline);
+}
+
+/* Override semantic roles at their definition site so Pi's aliases (icons, inputs, etc.) inherit them.
+   No attribute means no overrides. */
+html:root[data-roman-palette] {
+	--semantic-color-background-canvas: var(--roman-canvas);
+	--semantic-color-background-surface: var(--roman-surface);
+	--semantic-color-text-primary: var(--roman-ink);
+	--semantic-color-text-secondary: var(--roman-muted);
+	--semantic-color-text-code: var(--roman-ink);
+	--semantic-color-text-code-comment: var(--roman-muted);
+	--semantic-color-text-code-punctuation: var(--roman-muted);
+	--semantic-color-text-code-keyword: var(--roman-link);
+	--semantic-color-text-link: var(--roman-link);
+	--semantic-color-text-information: var(--roman-link);
+	--semantic-color-text-on-secondary-fill: var(--roman-ink);
+	--semantic-color-text-on-secondary-fill-information: var(--roman-link);
+	--semantic-color-border-information: var(--roman-link);
+	--semantic-color-border-primary: var(--roman-muted);
+	--semantic-color-border-secondary: color-mix(in srgb, var(--roman-ink) 19%, var(--roman-canvas));
+	--semantic-color-border-edge: color-mix(in srgb, var(--roman-ink) 14%, transparent);
+	--semantic-color-focus-ring: var(--roman-link);
+	--semantic-color-focus-halo: color-mix(in srgb, var(--roman-link) 35%, transparent);
+
+	--semantic-color-background-fill-primary: var(--roman-action);
+	--semantic-color-background-fill-primary-hover: color-mix(in srgb, var(--roman-action) 88%, black);
+	--semantic-color-background-fill-primary-active: color-mix(in srgb, var(--roman-action) 75%, black);
+	--semantic-color-background-fill-primary-information: var(--semantic-color-background-fill-primary);
+	--semantic-color-background-fill-primary-information-hover: var(--semantic-color-background-fill-primary-hover);
+	--semantic-color-background-fill-primary-information-active: var(--semantic-color-background-fill-primary-active);
+	--semantic-color-background-fill-selected: var(--semantic-color-background-fill-primary);
+	--semantic-color-background-fill-selected-hover: var(--semantic-color-background-fill-primary-hover);
+	--semantic-color-background-fill-selected-active: var(--semantic-color-background-fill-primary-active);
+	--semantic-color-background-fill-inverse: var(--roman-ink);
+	--semantic-color-background-fill-inverse-hover: color-mix(in srgb, var(--roman-ink) 88%, var(--roman-canvas));
+	--semantic-color-background-fill-inverse-active: color-mix(in srgb, var(--roman-ink) 75%, var(--roman-canvas));
+	--semantic-color-text-on-inverse-fill: var(--roman-canvas);
+	--semantic-color-background-fill-secondary: color-mix(in srgb, var(--roman-ink) 8%, var(--roman-canvas));
+	--semantic-color-background-fill-secondary-hover: color-mix(in srgb, var(--roman-ink) 12%, var(--roman-canvas));
+	--semantic-color-background-fill-secondary-active: color-mix(in srgb, var(--roman-ink) 16%, var(--roman-canvas));
+	--semantic-color-background-fill-secondary-information: color-mix(
+		in srgb,
+		var(--roman-link) 8%,
+		var(--roman-canvas)
+	);
+	--semantic-color-background-fill-secondary-information-hover: color-mix(
+		in srgb,
+		var(--roman-link) 12%,
+		var(--roman-canvas)
+	);
+	--semantic-color-background-fill-secondary-information-active: color-mix(
+		in srgb,
+		var(--roman-link) 16%,
+		var(--roman-canvas)
+	);
+	--semantic-color-background-fill-ghost-hover: color-mix(in srgb, var(--roman-link) 8%, transparent);
+	--semantic-color-background-fill-ghost-active: color-mix(in srgb, var(--roman-link) 14%, transparent);
+	--semantic-color-background-fill-ghost-information-hover: var(--semantic-color-background-fill-ghost-hover);
+	--semantic-color-background-fill-ghost-information-active: var(--semantic-color-background-fill-ghost-active);
+}
+
+/* These two palettes use bright buttons with dark labels in dark mode. */
+html:root:is([data-roman-palette="leftovers"], [data-roman-palette="bolis"]) {
+	--semantic-color-text-on-primary-fill: var(--roman-on-action);
+	--semantic-color-icon-on-selected-fill: var(--roman-on-action);
+	--semantic-color-background-fill-primary-hover: color-mix(
+		in srgb,
+		var(--roman-action) 88%,
+		light-dark(black, white)
+	);
+	--semantic-color-background-fill-primary-active: color-mix(
+		in srgb,
+		var(--roman-action) 75%,
+		light-dark(black, white)
+	);
+	--semantic-color-border-secondary: var(--roman-outline);
+	--semantic-color-border-edge: var(--roman-outline);
+	--semantic-color-focus-ring: var(--roman-focus);
+	--semantic-color-focus-halo: color-mix(in srgb, var(--roman-focus) 35%, transparent);
+}
+
+/* Pi's positive and destructive buttons keep their original, darker fills. */
+:root:is([data-roman-palette="leftovers"], [data-roman-palette="bolis"])
+	:is([data-semantic="negative"], [data-semantic="positive"], [data-semantic="warning"]) {
+	--semantic-color-text-on-primary-fill: white;
+	--semantic-color-icon-on-primary-fill: white;
+}
+
+:root:is([data-roman-palette="leftovers"], [data-roman-palette="bolis"])::selection {
+	color: var(--roman-ink);
+	background-color: var(--roman-selection);
+}
+
+html:root[data-roman-palette="leftovers"] {
+	--semantic-color-background-fill-secondary: color-mix(in oklab, var(--roman-neutral) 16%, var(--roman-canvas));
+	--semantic-color-background-fill-ghost-hover: color-mix(
+		in oklab,
+		light-dark(#95c8bf, #05635d) 38%,
+		var(--roman-canvas)
+	);
+	--semantic-color-border-primary: light-dark(#606e6f, #87a0a2);
+	--semantic-color-text-code-comment: light-dark(#404d4e, color-mix(in oklab, #87a0a2 60%, #b4cccf));
+	--semantic-color-text-code-keyword: var(--roman-secondary);
+	--semantic-color-text-code-string: light-dark(#a71985, #55e1d1);
+	--semantic-color-text-code-number: light-dark(#710957, #ffd1f2);
+	--semantic-color-text-code-function: light-dark(#004942, #9bf7ed);
+	--semantic-color-text-code-type: light-dark(#005c57, #24c8b7);
+	--semantic-color-text-code-variable: var(--roman-ink);
+}
+
+:root[data-roman-palette="leftovers"] a:hover {
+	--semantic-color-text-link: var(--roman-secondary);
+}
+
+html:root[data-roman-palette="bolis"] {
+	--semantic-color-background-fill-secondary: var(--roman-surface);
+	--semantic-color-border-primary: light-dark(#6d7279, #777d83);
+	--semantic-color-focus-halo: color-mix(in srgb, light-dark(#7696be, #425d7e) 60%, transparent);
+	--semantic-color-text-negative: light-dark(#c4182d, #e9434b);
+	--semantic-color-text-positive: light-dark(#576a23, #829750);
+	--semantic-color-text-warning: light-dark(#73570c, #ad8f4e);
+	--semantic-color-text-code-comment: light-dark(#7c8085, #6b6f74);
+	--semantic-color-text-code-keyword: light-dark(#bf1567, #e34284);
+	--semantic-color-text-code-string: var(--semantic-color-text-positive);
+	--semantic-color-text-code-number: light-dark(#a34918, #c7693c);
+	--semantic-color-text-code-function: var(--roman-link);
+	--semantic-color-text-code-type: var(--semantic-color-text-warning);
+	--semantic-color-text-code-variable: light-dark(#2a6e67, #599b94);
+	--semantic-color-text-message-sender-4: var(--roman-secondary);
+}
+
+/* Menu swatches share the palette definitions without changing the menu's own colors. */
+.swatch {
+	inline-size: 100%;
+	block-size: 100%;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1px var(--semantic-color-border-edge);
+	background: linear-gradient(125deg, var(--roman-canvas) 36%, var(--roman-link) 36% 68%, var(--roman-ink) 68%);
+}
+
+.swatch:is([data-roman-palette="leftovers"], [data-roman-palette="bolis"]) {
+	background: linear-gradient(
+		125deg,
+		var(--roman-canvas) 30%,
+		var(--roman-link) 30% 60%,
+		var(--roman-secondary) 60% 78%,
+		var(--roman-ink) 78%
+	);
+}
+
+.swatch[data-roman-palette="default"] {
+	--roman-canvas: light-dark(var(--primitive-color-graphite-10), var(--primitive-color-graphite-880));
+	--roman-link: light-dark(var(--primitive-color-cerulian-blue-600), var(--primitive-color-cerulian-blue-300));
+	--roman-ink: light-dark(var(--primitive-color-black), var(--primitive-color-white));
+}
