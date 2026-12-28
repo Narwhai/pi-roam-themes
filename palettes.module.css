@@ -61,6 +61,42 @@
 	--roman-selection: var(--roman-outline);
 }
 
+/* Carbon: white stock, graphite, and one blue for navigation and actions. */
+[data-roman-palette="carbon"] {
+	--roman-canvas: light-dark(#fcfcfb, #181a1d);
+	--roman-surface: light-dark(#eeefef, #24272b);
+	--roman-ink: light-dark(#191c20, #f1f2f3);
+	--roman-muted: light-dark(#515860, #b7bec6);
+	--roman-link: light-dark(#1c50af, #94baff);
+	--roman-action: light-dark(#204fae, #3966c0);
+}
+
+html:root[data-roman-palette="carbon"] {
+	--semantic-color-text-positive: light-dark(#136644, #7cd6ac);
+	--semantic-color-text-negative: light-dark(#aa2b26, #ff8d82);
+	--semantic-color-text-warning: light-dark(#875008, #ffc16c);
+	--semantic-color-text-code-string: var(--semantic-color-text-positive);
+	--semantic-color-text-code-number: var(--semantic-color-text-warning);
+	--semantic-color-text-code-function: var(--roman-ink);
+	--semantic-color-text-code-type: light-dark(#644794, #c6a9ee);
+	--semantic-color-text-code-variable: var(--roman-ink);
+}
+
+/* Signal: an instrument's front plate by day (cool gray, navy ink) and its screen by night (near-black, white, green). */
+[data-roman-palette="signal"] {
+	--roman-canvas: light-dark(#d6d6d8, #22232e);
+	--roman-surface: light-dark(#cacacf, #1a1b24);
+	--roman-ink: light-dark(#1b1a3e, #f3f1fb);
+	--roman-muted: light-dark(#4a4964, #a9a8c1);
+	--roman-link: light-dark(#38329f, #02d89e);
+	--roman-action: light-dark(#1b1a3e, #02d89e);
+	--roman-on-action: light-dark(#f3f1fb, #14151d);
+	--roman-secondary: light-dark(#6a3fa8, #a3a0ff);
+	--roman-focus: light-dark(#38329f, #02d89e);
+	--roman-outline: color-mix(in srgb, var(--roman-ink) 38%, var(--roman-canvas));
+	--roman-selection: light-dark(#b1addf, #45497e);
+}
+
 /* Override semantic roles at their definition site so Pi's aliases (icons, inputs, etc.) inherit them.
    No attribute means no overrides. */
 html:root[data-roman-palette] {
@@ -84,6 +120,9 @@ html:root[data-roman-palette] {
 	--semantic-color-focus-halo: color-mix(in srgb, var(--roman-link) 35%, transparent);
 
 	--semantic-color-background-fill-primary: var(--roman-action);
+	/* Pi's default white is slightly gray, too dark for small text on Ember's dark-mode accent. */
+	--semantic-color-text-on-primary-fill: var(--roman-on-action, white);
+	--semantic-color-icon-on-selected-fill: var(--semantic-color-text-on-primary-fill);
 	--semantic-color-background-fill-primary-hover: color-mix(in srgb, var(--roman-action) 88%, black);
 	--semantic-color-background-fill-primary-active: color-mix(in srgb, var(--roman-action) 75%, black);
 	--semantic-color-background-fill-primary-information: var(--semantic-color-background-fill-primary);
@@ -118,12 +157,59 @@ html:root[data-roman-palette] {
 	--semantic-color-background-fill-ghost-active: color-mix(in srgb, var(--roman-link) 14%, transparent);
 	--semantic-color-background-fill-ghost-information-hover: var(--semantic-color-background-fill-ghost-hover);
 	--semantic-color-background-fill-ghost-information-active: var(--semantic-color-background-fill-ghost-active);
+
+	/* Pi's own colors for what a palette leaves alone, both schemes in one value: a style may show a part of the page in
+	   the other scheme. */
+	--semantic-color-text-code-string: light-dark(
+		var(--primitive-color-coral-red-600),
+		var(--primitive-color-coral-red-300)
+	);
+	--semantic-color-text-code-number: light-dark(
+		var(--primitive-color-turquoise-green-600),
+		var(--primitive-color-turquoise-green-300)
+	);
+	--semantic-color-text-code-function: light-dark(
+		var(--primitive-color-cream-yellow-600),
+		var(--primitive-color-cream-yellow-300)
+	);
+	--semantic-color-text-code-type: light-dark(
+		var(--primitive-color-amethyst-violet-600),
+		var(--primitive-color-amethyst-violet-300)
+	);
+	--semantic-color-text-code-variable: light-dark(
+		var(--primitive-color-calamine-blue-600),
+		var(--primitive-color-calamine-blue-300)
+	);
+	--semantic-color-text-negative: light-dark(
+		var(--primitive-color-coral-red-600),
+		var(--primitive-color-coral-red-300)
+	);
+	--semantic-color-text-positive: light-dark(
+		var(--primitive-color-turquoise-green-600),
+		var(--primitive-color-turquoise-green-300)
+	);
+	--semantic-color-text-warning: light-dark(
+		var(--primitive-color-cream-yellow-600),
+		var(--primitive-color-cream-yellow-300)
+	);
 }
 
-/* These two palettes use bright buttons with dark labels in dark mode. */
-html:root:is([data-roman-palette="leftovers"], [data-roman-palette="bolis"]) {
-	--semantic-color-text-on-primary-fill: var(--roman-on-action);
-	--semantic-color-icon-on-selected-fill: var(--roman-on-action);
+html:root[data-roman-palette="signal"] {
+	--semantic-color-border-primary: var(--roman-ink);
+	--semantic-color-text-negative: light-dark(#a3123f, #ff6f9c);
+	--semantic-color-text-positive: light-dark(#005c43, #02d89e);
+	--semantic-color-text-warning: light-dark(#6d4400, #ffbe5c);
+	--semantic-color-text-code-comment: light-dark(#55546e, #8f8ea8);
+	--semantic-color-text-code-keyword: light-dark(#38329f, #a3a0ff);
+	--semantic-color-text-code-string: light-dark(#005c43, #02d89e);
+	--semantic-color-text-code-number: light-dark(#a3123f, #ff8fb3);
+	--semantic-color-text-code-function: var(--roman-ink);
+	--semantic-color-text-code-type: light-dark(#6a3fa8, #7cc7ff);
+	--semantic-color-text-code-variable: var(--roman-ink);
+}
+
+/* These palettes use bright buttons with dark labels in dark mode. */
+html:root:is([data-roman-palette="signal"], [data-roman-palette="leftovers"], [data-roman-palette="bolis"]) {
 	--semantic-color-background-fill-primary-hover: color-mix(
 		in srgb,
 		var(--roman-action) 88%,
@@ -141,13 +227,13 @@ html:root:is([data-roman-palette="leftovers"], [data-roman-palette="bolis"]) {
 }
 
 /* Pi's positive and destructive buttons keep their original, darker fills. */
-:root:is([data-roman-palette="leftovers"], [data-roman-palette="bolis"])
+:root:is([data-roman-palette="signal"], [data-roman-palette="leftovers"], [data-roman-palette="bolis"])
 	:is([data-semantic="negative"], [data-semantic="positive"], [data-semantic="warning"]) {
 	--semantic-color-text-on-primary-fill: white;
 	--semantic-color-icon-on-primary-fill: white;
 }
 
-:root:is([data-roman-palette="leftovers"], [data-roman-palette="bolis"])::selection {
+:root:is([data-roman-palette="signal"], [data-roman-palette="leftovers"], [data-roman-palette="bolis"])::selection {
 	color: var(--roman-ink);
 	background-color: var(--roman-selection);
 }
@@ -199,7 +285,7 @@ html:root[data-roman-palette="bolis"] {
 	background: linear-gradient(125deg, var(--roman-canvas) 36%, var(--roman-link) 36% 68%, var(--roman-ink) 68%);
 }
 
-.swatch:is([data-roman-palette="leftovers"], [data-roman-palette="bolis"]) {
+.swatch:is([data-roman-palette="signal"], [data-roman-palette="leftovers"], [data-roman-palette="bolis"]) {
 	background: linear-gradient(
 		125deg,
 		var(--roman-canvas) 30%,
@@ -213,4 +299,44 @@ html:root[data-roman-palette="bolis"] {
 	--roman-canvas: light-dark(var(--primitive-color-graphite-10), var(--primitive-color-graphite-880));
 	--roman-link: light-dark(var(--primitive-color-cerulian-blue-600), var(--primitive-color-cerulian-blue-300));
 	--roman-ink: light-dark(var(--primitive-color-black), var(--primitive-color-white));
+}
+
+.more {
+	margin: 0;
+	padding: var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-medium);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+/* What is said in a chat, in the font chosen for it; Pi's own rule otherwise. */
+:root [data-transcript-markdown] {
+	--semantic-typography-prose-primary-font-family: var(
+		--roman-font-chat,
+		var(--semantic-typography-ui-primary-font-family)
+	);
+	--semantic-typography-prose-secondary-font-family: var(
+		--roman-font-chat,
+		var(--semantic-typography-ui-secondary-font-family)
+	);
+}
+
+/* What the reader said, and what they are saying. */
+:root :is([data-transcript-user] p, [data-composer-field] [data-message]) {
+	font-family: var(--roman-font-chat, var(--semantic-font-family-ui));
+}
+
+/* Navigation has its own typeface. Keep size, weight and case with the style, not the font choice. */
+html:root body
+	:is(
+		[data-threads-heading],
+		[data-threads-place],
+		[data-coding-pinned-label],
+		[data-coding-archive-fold],
+		[class*="side-navigation-module_groupLabel"],
+		[class*="_rows_heading"],
+		[data-command-menu] [data-command-group] > [class*="_heading"],
+		[data-preferences] > section > h3,
+		[role="tab"]
+	) {
+	font-family: var(--roman-font-heading, var(--semantic-font-family-ui));
 }

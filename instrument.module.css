@@ -1,0 +1,241 @@
+/* Instrument: the front plate of a piece of lab equipment. Square corners, one-pixel lines in full ink, labels cut out
+   of solid blocks, a chosen thing shown inverted, hatching where others use a tint, and code set into the plate as dark
+   screens. It sets shapes and lines; colors come from whichever palette is on. */
+
+:root[data-roman-style="instrument"] {
+	--plate: var(--semantic-color-background-canvas);
+	--ink: var(--semantic-color-text-primary);
+	--line: var(--semantic-dimension-border-width-small);
+	/* The scheme a chosen thing is shown in: the page's other one. */
+	--flip: dark;
+	/* A checkerboard of single pixels, as the picture's meters are filled. */
+	--hatch:
+		conic-gradient(
+			from 0deg,
+			color-mix(in srgb, var(--ink) 20%, transparent) 25%,
+			transparent 0 50%,
+			color-mix(in srgb, var(--ink) 20%, transparent) 0 75%,
+			transparent 0
+		)
+		0 0 / 4px 4px;
+
+	--semantic-dimension-radius-small: 0rem;
+	--semantic-dimension-radius-medium: 0rem;
+	--semantic-dimension-radius-large: 0rem;
+	--semantic-dimension-radius-full: 0rem;
+	--semantic-color-border-secondary: color-mix(in srgb, var(--ink) 80%, var(--plate));
+	--semantic-color-border-edge: var(--ink);
+
+	/* A second frame around what floats, instead of a shadow. */
+	--semantic-shadow-popup: 0 0 0 3px var(--plate), 0 0 0 4px var(--ink);
+	--semantic-shadow-sticky: none;
+
+	/* A pixel font is wide: a step smaller, on sizes its grid of 11 divides well. */
+	--semantic-typography-ui-primary-font-size: 0.875rem;
+	--semantic-typography-ui-label-font-size: 0.875rem;
+	--semantic-typography-ui-lead-font-size: 1rem;
+	--semantic-typography-ui-secondary-font-size: 0.8125rem;
+	--semantic-typography-ui-tertiary-font-size: 0.6875rem;
+	--semantic-font-weight-ui-selected: 400;
+	--semantic-font-weight-ui-emphasis: 400;
+	--semantic-typography-ui-label-font-weight: 400;
+	--semantic-typography-ui-tertiary-font-weight: 400;
+	/* B612's lowercase is tall: as big here as most fonts at 15 or 16 pixels. */
+	--semantic-typography-prose-primary-font-size: 0.875rem;
+	--semantic-typography-prose-secondary-font-size: 0.8125rem;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root[data-roman-style="instrument"]:not([data-color-scheme="light"]) {
+		--flip: light;
+	}
+}
+
+:root[data-roman-style="instrument"][data-color-scheme="dark"] {
+	--flip: light;
+}
+
+/* Corners written out by hand somewhere. A radio button stays round, or nothing would tell it from a checkbox. */
+:root[data-roman-style="instrument"] *:not([role="radio"], [type="radio"], [role="radio"] *),
+:root[data-roman-style="instrument"] *:not([role="radio"], [role="radio"] *)::before,
+:root[data-roman-style="instrument"] *:not([role="radio"], [role="radio"] *)::after {
+	border-radius: 0;
+}
+
+:root[data-roman-style="instrument"] body {
+	/* The pixel font has one weight: a made-up bold blurs it. A font that has a bold keeps it. */
+	font-synthesis-weight: none;
+	scrollbar-color: var(--ink) transparent;
+}
+
+/* Labels: what a part of the page is called, cut out of a solid block. Only words the interface wrote. */
+:root[data-roman-style="instrument"]
+	:is(
+		[data-threads-heading],
+		[data-threads-rail] [data-coding-archive-fold],
+		[data-threads-panel] > button > span:nth-child(2),
+		[data-preference-group] > h3,
+		[class*="side-navigation-module_groupLabel"],
+		[class*="_rows_heading"],
+		[data-command-group] > [class*="_heading"]
+	) {
+	flex: 0 0 auto;
+	inline-size: fit-content;
+	min-block-size: 0;
+	margin-block: 0.1875rem;
+	padding: 0.0625rem 0.375rem;
+	background: var(--ink);
+	color: var(--plate);
+	font: var(--semantic-typography-ui-secondary);
+	line-height: 1.25rem;
+	text-transform: uppercase;
+}
+
+:root[data-roman-style="instrument"]
+	[data-threads-rail]
+	:is([data-threads-heading], [data-coding-archive-fold], [data-coding-pinned-label]) {
+	margin-inline-start: calc(var(--rail-row-start) - 0.375rem);
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+:root[data-roman-style="instrument"] [data-threads-panel] > button > span:last-child {
+	margin-inline-start: auto;
+}
+
+:root[data-roman-style="instrument"] :is([data-preference-group] > h3, [class*="_rows_heading"]) {
+	margin-block: 1.25rem 0.375rem;
+}
+
+/* Words on a button, except where a button is quiet and may carry a name. */
+:root[data-roman-style="instrument"]
+	[class*="button-module_root"]:is([data-hierarchy="primary"], [data-hierarchy="secondary"]) {
+	text-transform: uppercase;
+}
+
+:root[data-roman-style="instrument"]
+	[class*="button-module_root"][data-hierarchy="secondary"]:not(
+		[data-semantic="negative"],
+		[data-semantic="positive"]
+	) {
+	--semantic-color-border-information: var(--ink);
+	color: var(--ink);
+	border-color: var(--ink);
+}
+
+@media (hover: hover) {
+	:root[data-roman-style="instrument"]
+		[class*="button-module_root"][data-hierarchy="secondary"]:not(
+			[data-semantic="negative"],
+			[data-semantic="positive"],
+			[data-disabled]
+		):hover {
+		background: var(--ink);
+		color: var(--plate);
+	}
+}
+
+/* Chosen: the thing in the page's other scheme. Pane tabs put the × and unread dot beside the button, so invert
+   their whole frame and let the button stay transparent. Standalone tabs (like the dock's) are their own frame. */
+:root[data-roman-style="instrument"]
+	:is(
+		[data-coding-rail] div:has(> a[aria-current="page"]:not([data-coding-row])),
+		[class*="side-navigation-module_link"][aria-current="page"]:not([data-coding-row]),
+		:is([data-pane-tab], [data-pane-chip], [data-coding-chip])[data-active],
+		[role="tab"][aria-selected="true"]:not(:where([data-pane-tab], [data-pane-chip], [data-coding-chip]) > *),
+		[role="option"]:is([aria-selected="true"], [data-highlighted]),
+		[role="treeitem"][aria-current="true"],
+		[role="menuitem"][data-highlighted],
+		[role="menuitemradio"][data-highlighted],
+		[role="menuitemcheckbox"][data-highlighted]
+	) {
+	color-scheme: var(--flip);
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+}
+
+/* The chosen tab says so by itself: no second mark over it. */
+:root[data-roman-style="instrument"] [role="tablist"] [class*="tabs-module_indicator"] {
+	display: none;
+}
+
+/* Under the pointer: hatched, not tinted. */
+@media (hover: hover) {
+	:root[data-roman-style="instrument"]
+		:is(
+			[data-coding-rail] div:has(> a[data-coding-row]):not(:has(> a[aria-current="page"])),
+			[class*="side-navigation-module_link"]:not([aria-current="page"], [data-coding-row]),
+			[role="option"]:not([aria-selected="true"], [data-highlighted]),
+			[class*="_rows_row"]
+		):hover {
+		background: var(--hatch);
+	}
+}
+
+/* Screens: code is set into the plate, dark whatever the plate is. Terminals follow the page's scheme. */
+:root[data-roman-style="instrument"] :is([data-code-snippet], pre[data-lang]) {
+	color-scheme: dark;
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+}
+
+:root[data-roman-style="instrument"] [data-code-snippet][data-variant="block"] {
+	/* The line around a screen's glass. */
+	outline: var(--line) solid var(--semantic-color-border-secondary);
+	outline-offset: -4px;
+}
+
+/* What the person said, boxed; Pi's answer is the page itself. */
+:root[data-roman-style="instrument"] [data-transcript-user] [class*="message-module_bubble"] {
+	border: var(--line) solid var(--ink);
+	background: var(--semantic-color-background-surface);
+}
+
+/* The field: a second line inside its frame, lit while it is typed in. */
+:root[data-roman-style="instrument"] [data-composer-field] {
+	border-color: var(--ink);
+	background: var(--semantic-color-background-surface);
+	outline: var(--line) solid var(--semantic-color-border-secondary);
+	outline-offset: -4px;
+}
+
+:root[data-roman-style="instrument"] [data-composer-field]:focus-within {
+	outline-color: var(--semantic-color-focus-ring);
+}
+
+:root[data-roman-style="instrument"] [data-composer-send]:not([data-disabled]) {
+	background: var(--semantic-color-background-fill-primary);
+	color: var(--semantic-color-text-on-primary-fill);
+}
+
+/* Meters: hatched for what is left, solid for what is used. */
+:root[data-roman-style="instrument"] [class*="meter-module_track"] {
+	block-size: 0.5rem;
+	border: var(--line) solid var(--ink);
+	background: var(--hatch);
+}
+
+:root[data-roman-style="instrument"] [class*="meter-module_indicator"] {
+	background: var(--ink);
+}
+
+/* A plate with holes behind an empty page. */
+:root[data-roman-style="instrument"] :is([data-coding-start], [data-home-app]) {
+	background: radial-gradient(color-mix(in srgb, var(--ink) 30%, transparent) 0.75px, transparent 1px) 0 0 / 11px 11px;
+}
+
+/* The menus' own backdrop: hatched, never blurred. */
+:root[data-roman-style="instrument"] [class*="modal-module_backdrop"] {
+	backdrop-filter: none;
+	background: color-mix(in srgb, var(--plate) 55%, transparent);
+}
+
+:root[data-roman-style="instrument"]
+	:is(
+		[class*="menu-module_popup"],
+		[class*="modal-module_popup"],
+		[class*="tooltip-module_popup"],
+		[class*="popover-module_popup"]
+	) {
+	border-color: var(--ink);
+	box-shadow: var(--semantic-shadow-popup);
+}

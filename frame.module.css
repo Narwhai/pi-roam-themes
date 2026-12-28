@@ -1,0 +1,415 @@
+/* Frame. Type and space group related controls. Straight edges separate panes; use the palette's
+   color for navigation, keyboard focus, actions and status. */
+html:root[data-roman-style="frame"][data-roman-palette] {
+	--frame-paper: var(--semantic-color-background-canvas);
+	--frame-ink: var(--semantic-color-text-primary);
+	--frame-edge: color-mix(in srgb, var(--frame-ink) 36%, var(--frame-paper));
+	--frame-fine: color-mix(in srgb, var(--frame-ink) 15%, var(--frame-paper));
+	--frame-face: color-mix(in srgb, var(--frame-ink) 5%, var(--frame-paper));
+	--frame-over: color-mix(in srgb, var(--frame-ink) 10%, var(--frame-paper));
+	--frame-down: color-mix(in srgb, var(--frame-ink) 16%, var(--frame-paper));
+	--frame-accent: var(--semantic-color-text-information);
+	--frame-current: color-mix(in srgb, var(--frame-accent) 12%, var(--frame-paper));
+	--semantic-dimension-radius-small: 0rem;
+	--semantic-dimension-radius-medium: 0rem;
+	--semantic-dimension-radius-large: 0rem;
+	--semantic-dimension-radius-full: 0rem;
+	--semantic-color-border-secondary: var(--frame-fine);
+	--semantic-color-border-edge: var(--frame-edge);
+	--semantic-color-background-fill-ghost-neutral-hover: color-mix(in srgb, var(--frame-ink) 8%, transparent);
+	--semantic-color-background-fill-ghost-neutral-active: color-mix(in srgb, var(--frame-ink) 14%, transparent);
+	--semantic-color-background-fill-ghost-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
+	--semantic-color-background-fill-ghost-active: var(--semantic-color-background-fill-ghost-neutral-active);
+	--semantic-color-background-fill-ghost-information-hover: var(--semantic-color-background-fill-ghost-hover);
+	--semantic-color-background-fill-ghost-information-active: var(--semantic-color-background-fill-ghost-active);
+	--semantic-shadow-popup:
+		0 0 0 1px var(--frame-edge), 0 4px 0 0 color-mix(in srgb, var(--frame-ink) 10%, transparent);
+	--semantic-shadow-sticky: 0 1px var(--frame-fine);
+	--semantic-font-weight-ui-selected: 600;
+}
+
+/* Include handwritten corners, avatars, indicators, hit surfaces and scrollbars, not just token-sized controls. */
+html:root[data-roman-style="frame"] body {
+	& *,
+	& *::before,
+	& *::after {
+		border-radius: 0;
+	}
+
+	scrollbar-color: var(--frame-edge) transparent;
+}
+
+:root[data-roman-style="frame"] {
+	/* Native radios: an inset square for one choice, distinct from a checkbox's tick. */
+	@media (forced-colors: none) {
+		& input[type="radio"]:not([aria-hidden], [hidden]) {
+			appearance: none;
+			inline-size: 1em;
+			block-size: 1em;
+			border: 1px solid var(--semantic-color-border-primary);
+			vertical-align: -0.125em;
+			background: var(--frame-paper);
+		}
+		& input[type="radio"]:not([aria-hidden], [hidden]):checked {
+			border-color: var(--frame-accent);
+			background: var(--frame-accent);
+			box-shadow: inset 0 0 0 2px var(--frame-paper);
+		}
+	}
+
+	/* Neutral actions use a flat fill. Icon buttons keep their native hover and focus targets. */
+	& :is(button, a)[data-hierarchy="secondary"][data-semantic="neutral"] {
+		border-color: transparent;
+		background: var(--frame-face);
+		color: var(--frame-ink);
+	}
+	& :is(button, a)[data-hierarchy="tertiary"][data-semantic="neutral"] {
+		color: var(--semantic-color-text-primary);
+	}
+	& :is(button, a)[data-hierarchy][data-density="compact"]:not([data-icon-button]) {
+		font-size: var(--semantic-typography-ui-secondary-font-size);
+	}
+	& :is([data-coding-where], [data-onboarding-show-around]) {
+		background: var(--frame-face);
+	}
+	& [data-coding-start-places] > span {
+		gap: 0.375rem;
+	}
+	& :is([data-account], [data-coding-where]) {
+		padding-inline: 0.5rem;
+		min-block-size: var(--semantic-dimension-size-small);
+	}
+	& [data-onboarding-show-around] {
+		background-image: none;
+		color: var(--frame-ink);
+	}
+	@media (hover: hover) {
+		& :is(button, a)[data-hierarchy="secondary"][data-semantic="neutral"]:not([data-disabled]):hover,
+		& :is([data-account], [data-limits], [data-coding-where], [data-onboarding-show-around]):hover {
+			background: var(--frame-over);
+		}
+	}
+
+	/* Banded tabs. The top rule spans the whole tab, including its mark and close control. */
+	& :is([data-pane-tab], [data-pane-chip], [data-coding-chip])::before,
+	& [data-side-dock-tab] {
+		border: 0;
+	}
+	& :is([data-pane-tab], [data-pane-chip], [data-coding-chip], [data-side-dock-tab])[data-active] {
+		background: var(--frame-paper);
+		box-shadow: inset 0 2px var(--frame-accent);
+		color: var(--frame-ink);
+	}
+	& [role="tablist"] [role="tab"] {
+		font-size: 0.8125rem;
+		font-weight: 500;
+	}
+	& [role="tab"][aria-selected="true"] {
+		font-weight: var(--semantic-font-weight-ui-selected);
+		color: var(--frame-ink);
+	}
+	& :is([data-pane-tab], [data-pane-chip], [data-coding-chip]) > [role="tab"] {
+		background: none;
+		box-shadow: none;
+	}
+	& [data-coding-sidebar] {
+		background: color-mix(in srgb, var(--frame-ink) 2.5%, var(--frame-paper));
+		border-color: var(--frame-fine);
+	}
+	& :is([data-side-dock-edge], [data-coding-splitter]):is(:hover, :focus-visible) {
+		background: var(--semantic-color-focus-halo);
+	}
+
+	/* Use weight and tracking instead of outlining each group. Native Pinned and Archive keep their own markup and behavior. */
+	&
+		:is(
+			[data-threads-heading],
+			[data-coding-pinned-label],
+			[data-coding-archive-fold],
+			[class*="side-navigation-module_groupLabel"],
+			[class*="_rows_heading"],
+			[data-command-group] > [class*="_heading"]
+		) {
+		font: var(--semantic-typography-ui-tertiary);
+		font-weight: 650;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--semantic-color-text-primary);
+	}
+	& [data-threads-rail] {
+		--rail-row-start: 0.75rem;
+		--head-height: var(--semantic-dimension-size-medium);
+		gap: 1rem;
+		padding-block: 0.375rem 0.5rem;
+	}
+	& [data-threads-undo] {
+		box-shadow: 0 -1px var(--frame-fine);
+	}
+	& [data-threads-rail] :is([data-threads-heading], [data-coding-pinned-label], [data-coding-archive-fold]) {
+		min-block-size: var(--head-height);
+		padding-inline: var(--rail-row-start);
+	}
+	& [data-coding-pinned] > [role="group"] {
+		gap: 0;
+	}
+	& [data-threads-place] {
+		font-size: 0.8125rem;
+		line-height: 1rem;
+		font-weight: 600;
+	}
+	& [data-threads-rail] [data-threads-new-project] {
+		align-self: stretch;
+		block-size: auto;
+		inline-size: var(--head-height);
+		margin: 0;
+	}
+	& [data-threads-age] > button {
+		font-weight: 550;
+	}
+	& [data-threads-age] > button > span:first-child::after {
+		content: "";
+		display: inline-block;
+		inline-size: 0.3125rem;
+		block-size: 0.3125rem;
+		vertical-align: 0.1875rem;
+		margin-inline-start: 0.5rem;
+		border: solid currentColor;
+		border-width: 0 1px 1px 0;
+		rotate: 45deg;
+	}
+	& [data-threads-age] > button[aria-expanded="false"] > span:first-child::after {
+		rotate: -45deg;
+	}
+	& [data-threads-age] + [data-threads-age] {
+		margin-block-start: 0.375rem;
+	}
+	/* Only interactive headings have the disclosure mark. It points into the list when open. */
+	& [data-threads-rail] :is([data-threads-heading], [data-coding-archive-fold])[aria-expanded]::after {
+		content: "";
+		inline-size: 0.375rem;
+		block-size: 0.375rem;
+		margin-inline-end: 0.125rem;
+		border: solid currentColor;
+		border-width: 0 1.5px 1.5px 0;
+		rotate: -45deg;
+	}
+	& [data-threads-rail] :is([data-threads-heading], [data-coding-archive-fold])[aria-expanded="true"]::after {
+		rotate: 45deg;
+		translate: 0 -1px;
+	}
+	& [data-threads-rail] :is([data-threads-heading], [data-coding-archive-fold]):focus-visible {
+		outline: 2px solid var(--semantic-color-focus-ring);
+		outline-offset: -2px;
+	}
+	/* New, its menu, then Search in reading and tab order. Allow room for large type. */
+	& [data-threads-rail] > div:first-child {
+		flex-flow: row wrap;
+		background: var(--frame-face);
+	}
+	& [data-threads-rail] > div:first-child > :is(div, button) {
+		flex: 1 1 auto;
+		padding-inline-end: 0;
+	}
+	& [data-threads-rail] [data-coding-new-more] {
+		align-self: stretch;
+		block-size: auto;
+		inline-size: var(--semantic-dimension-size-medium);
+	}
+	& [data-threads-rail] :is([data-coding-new], [data-command-menu-button]) {
+		min-block-size: var(--head-height);
+		font: var(--semantic-typography-ui-secondary);
+		font-weight: 560;
+		color: var(--frame-ink);
+	}
+	& [data-threads-rail] [data-threads-status="unread"] [data-coding-row-name] {
+		color: var(--semantic-color-text-primary);
+		font-weight: var(--semantic-font-weight-ui-emphasis);
+	}
+	& [data-threads-status="needs-you"] [data-threads-about] > span:first-child {
+		color: var(--semantic-color-text-warning);
+		font-weight: var(--semantic-font-weight-ui-emphasis);
+	}
+	& [data-threads-rail] [data-threads-about] > button:not([data-icon-button]) {
+		font: var(--semantic-typography-ui-tertiary);
+		color: var(--frame-accent);
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+	}
+	@media (hover: hover) {
+		&
+			[data-threads-rail]
+			:is(
+				[data-threads-heading],
+				[data-coding-archive-fold],
+				[data-threads-age] > button,
+				[data-threads-new-project],
+				[data-coding-new-more]
+			):hover {
+			background: var(--frame-over);
+			cursor: pointer;
+		}
+	}
+	& :is(button, a)[data-hierarchy="secondary"][data-semantic="neutral"]:not([data-disabled]):active,
+	&
+		[data-threads-rail]
+		:is(
+			[data-threads-heading],
+			[data-coding-archive-fold],
+			[data-threads-age] > button,
+			[data-threads-new-project],
+			[data-coding-new-more]
+		):active {
+		background: var(--frame-down);
+	}
+	@media (width < 48rem) {
+		& [data-threads-rail] {
+			--head-height: var(--semantic-dimension-size-large);
+		}
+		& [data-threads-rail] :is([data-coding-new], [data-command-menu-button], [data-coding-new-more]) {
+			min-block-size: var(--head-height);
+			min-inline-size: var(--head-height);
+		}
+	}
+
+	/* Give messages and code their own surface without an extra outline. */
+	& [data-transcript-user] [class*="message-module_bubble"],
+	& [data-code-snippet][data-variant="block"] {
+		background: var(--frame-face);
+		border: 0;
+	}
+	& [data-transcript-markdown] :is(th, blockquote) {
+		background: var(--frame-face);
+	}
+	& [data-transcript-markdown] :is(th, td):first-child {
+		padding-inline-start: 0.625rem;
+	}
+	& [data-transcript-markdown] :is(th, td):last-child {
+		padding-inline-end: 0.625rem;
+	}
+	& [data-transcript-markdown] blockquote::before {
+		content: none;
+	}
+	& [data-transcript-markdown] blockquote {
+		border-inline-start: 3px solid var(--frame-edge);
+		padding: 0.5rem 0.75rem;
+	}
+
+	/* One frame around the field; attach, invite and the controls below it stand on their own. */
+	& [data-composer-field] {
+		background: var(--frame-paper);
+		border-color: var(--frame-edge);
+	}
+	& [data-composer-field]:focus-within {
+		border-color: var(--semantic-color-focus-ring);
+		box-shadow: none;
+	}
+	& [data-coding-here-share]:not(:focus-visible) {
+		box-shadow: none;
+	}
+	& [data-composer-send]:not([data-disabled]) {
+		background: var(--semantic-color-background-fill-primary);
+		color: var(--semantic-color-text-on-primary-fill);
+		box-shadow: none;
+	}
+	& [data-composer-send]:not([data-disabled]):hover {
+		background: var(--semantic-color-background-fill-primary-hover);
+	}
+	& [data-composer-figures] {
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* A floating surface has one hard edge. Leave errors, warnings and destructive actions in their own colors. */
+	& [class*="modal-module_backdrop"] {
+		backdrop-filter: none;
+		background: color-mix(in srgb, var(--frame-paper) 62%, transparent);
+	}
+	& :is([role="menu"], [role="dialog"], [role="alertdialog"], [role="tooltip"], [class*="popover-module_popup"]) {
+		border-color: var(--frame-edge);
+		box-shadow: var(--semantic-shadow-popup);
+	}
+	& :is([role^="menuitem"], [role="option"])[data-highlighted] {
+		background: var(--frame-over);
+		box-shadow: inset 3px 0 var(--frame-ink);
+	}
+	&
+		:is(
+			[role="option"][aria-selected="true"],
+			[role="treeitem"]:is([aria-current="true"], [aria-current="page"]),
+			[class*="side-navigation-module_link"][aria-current="page"]:not([data-coding-row]),
+			[class*="_rows_row"][data-current]
+		) {
+		background: var(--frame-current);
+		color: var(--frame-ink);
+		box-shadow: inset 3px 0 var(--frame-accent);
+	}
+	& :is([role^="menuitem"], [role="option"], [role="treeitem"], [class*="_rows_row"]):focus-visible {
+		outline: 2px solid var(--semantic-color-focus-ring);
+		outline-offset: -2px;
+	}
+	& [data-command-menu] form[role="search"] {
+		background: var(--frame-face);
+		border-color: var(--frame-edge);
+	}
+	& [data-preferences] {
+		gap: 1.5rem;
+	}
+	& [data-preferences] > section {
+		gap: 0.25rem;
+	}
+	& [data-preferences] > section > ul:last-child {
+		border-block-end: none;
+	}
+	& [data-preferences] > section button [class*="_rows_value"],
+	& [data-things-make-step] :is([data-sessions-location], [data-providers-model-trigger]) {
+		color: var(--frame-accent);
+	}
+
+	/* Other panels keep their own layout, including the minimum-width dock. */
+	& [data-jj-pane] [class*="_jj_commitTools"] button:not(:hover, :active, [data-disabled]),
+	& [data-terminal-keys] button {
+		background: var(--frame-face);
+	}
+	& [data-tutor] {
+		--line: var(--frame-edge);
+	}
+	& [data-coro] {
+		--line: var(--frame-edge);
+		--violet: var(--frame-accent);
+		background: var(--frame-face);
+	}
+	& [data-coro] [class*="_stack_"] {
+		font-family: var(--semantic-font-family-ui);
+	}
+
+	/* Marginalia has private tokens on the library and desk. Leave manuscript type, highlights and
+	   review colors alone; light-dark() here still follows the desk's own scheme switch. */
+	& [class*="_theme_theme"]:is([class*="_library_shell"], [class*="_desk_desk"]) {
+		--mg-ink: var(--frame-ink);
+		--mg-ink-soft: var(--frame-ink);
+		--mg-muted: var(--semantic-color-text-secondary);
+		--mg-bg: var(--frame-paper);
+		--mg-bar: var(--frame-face);
+		--mg-field: var(--frame-paper);
+		--mg-line: var(--frame-fine);
+		--mg-edge: var(--frame-edge);
+		--mg-hover: var(--frame-over);
+		--mg-green: var(--frame-accent);
+		--mg-fill: var(--semantic-color-background-fill-primary);
+		--mg-on-fill: var(--semantic-color-text-on-primary-fill);
+		--mg-tint: var(--frame-current);
+		--mg-tint-ink: var(--frame-ink);
+		--mg-tint-edge: var(--frame-accent);
+		--mg-tint-soft: var(--frame-face);
+		font-family: var(--semantic-font-family-ui);
+		& :is(button, input) {
+			font-family: inherit;
+		}
+	}
+	& [class*="_theme_theme"][class*="_library_shell"] {
+		--mg-serif: var(--semantic-font-family-ui);
+		--mg-paper: var(--frame-paper);
+		& [class*="_library_mark"] {
+			background: var(--mg-fill);
+		}
+	}
+}

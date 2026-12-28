@@ -1,0 +1,121 @@
+/* The current thread uses the palette's action and label pair. The ⋯ lives inside the line; Archive is a sibling
+   drawn over it. Both need the same ink. Leave the rename field (its link is hidden) on the page's own colors. */
+:root:is([data-roman-style="frame"], [data-roman-style="instrument"])
+	[data-coding-rail]
+	div:has(> a[data-coding-row][aria-current="page"]:not([hidden])) {
+	background: var(--semantic-color-background-fill-selected);
+	color: var(--semantic-color-text-on-primary-fill);
+	--semantic-color-text-primary: var(--semantic-color-text-on-primary-fill);
+	--semantic-color-text-secondary: var(--semantic-color-text-on-primary-fill);
+	--semantic-color-icon-primary: var(--semantic-color-text-on-primary-fill);
+	--semantic-color-icon-secondary: var(--semantic-color-text-on-primary-fill);
+	--semantic-color-icon-information: var(--semantic-color-text-on-primary-fill);
+}
+
+/* What stands in or beside the current line, found from its link: a descendant of `div:has()` makes Chromium restyle
+   the whole page on every keystroke in the composer. */
+:root:is([data-roman-style="frame"], [data-roman-style="instrument"])
+	[data-coding-rail]
+	a[data-coding-row][aria-current="page"]:not([hidden]) {
+	/* Keep the failure mark red but separate it from the fill. */
+	& [data-session-mark="failed"] > span,
+	& ~ [data-session-mark="failed"] > span,
+	& ~ * [data-session-mark="failed"] > span {
+		outline: var(--semantic-dimension-border-width-small) solid currentColor;
+	}
+
+	& [data-coding-more],
+	& ~ [data-coding-more],
+	/* biome-ignore lint/style/noDescendingSpecificity: one button in one of three places, none overriding another. */
+		&
+		~ *
+		[data-coding-more] {
+		color: var(--semantic-color-text-on-primary-fill);
+		--semantic-color-background-fill-ghost-neutral-hover: var(--semantic-color-background-fill-selected-hover);
+		--semantic-color-background-fill-ghost-neutral-active: var(--semantic-color-background-fill-selected-active);
+		--semantic-color-focus-halo: currentColor;
+	}
+}
+
+:root:is([data-roman-style="frame"], [data-roman-style="instrument"])
+	[data-coding-rail]
+	div:has(> a[data-coding-row][aria-current="page"]:not([hidden]))
+	+ :is([data-threads-archive], [data-threads-new-in]) {
+	color: var(--semantic-color-text-on-primary-fill);
+	--semantic-color-background-fill-ghost-neutral-hover: var(--semantic-color-background-fill-selected-hover);
+	--semantic-color-background-fill-ghost-neutral-active: var(--semantic-color-background-fill-selected-active);
+	--semantic-color-focus-halo: currentColor;
+}
+
+/* The project sits over the selected line, outside its inherited colors. */
+:root:is([data-roman-style="frame"], [data-roman-style="instrument"])
+	[data-threads-place]:has(+ div > a[data-coding-row][aria-current="page"]:not([hidden])) {
+	color: var(--semantic-color-text-on-primary-fill);
+}
+
+/* One row, or a strip when collapsed. Instrument segments it into keys; Frame keeps a continuous surface. */
+:root:is([data-roman-style="frame"], [data-roman-style="instrument"]) {
+	& [data-coding-sidebar] {
+		padding-block-end: var(--rail-inset);
+	}
+
+	& :is([data-coding-sidebar], [data-coding-drawer-kept]) :is([data-coding-rail-foot], [data-coding-compact-top]) {
+		--key: var(--semantic-dimension-size-medium);
+		--rule: var(--semantic-color-text-primary);
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		gap: var(--key-edge, 1px);
+		padding: 0;
+		margin: var(--rail-inset) var(--rail-inset) 0;
+		border: var(--key-edge, 1px) solid var(--rule);
+		background: var(--rule);
+
+		& > :is(button, a) {
+			display: grid;
+			place-items: center;
+			inline-size: 100%;
+			block-size: var(--key);
+			margin: 0;
+			background: var(--frame-face, var(--semantic-color-background-canvas));
+			color: var(--semantic-color-text-primary);
+			outline-offset: -3px;
+			cursor: pointer;
+		}
+
+		/* Elanor paints an icon-sized target inside a button. Here the full cell lights up. */
+		& > [data-icon-button]::before {
+			display: none;
+		}
+		@media (hover: hover) {
+			& > :is(button, a):hover {
+				background: var(--semantic-color-background-fill-secondary-hover);
+			}
+		}
+		& > :is(button, a):active,
+		& > button[aria-pressed="true"] {
+			background: var(--semantic-color-background-fill-selected);
+			color: var(--semantic-color-text-on-primary-fill);
+			--semantic-color-icon-primary: currentColor;
+		}
+		& [data-coding-inbox-badge] {
+			background: var(--semantic-color-text-warning);
+		}
+		& > :is(button, a):focus-visible {
+			outline: 2px solid currentColor;
+		}
+	}
+
+	& [data-coding-sidebar][data-collapsed] :is([data-coding-rail-foot], [data-coding-compact-top]) {
+		grid-auto-flow: row;
+		grid-auto-columns: var(--key);
+	}
+
+	& [data-coding-drawer-kept] [data-coding-rail-foot] {
+		--key: var(--semantic-dimension-size-x-large);
+	}
+}
+
+:root[data-roman-style="frame"] :is([data-coding-rail-foot], [data-coding-compact-top]) {
+	--key-edge: 0px;
+}

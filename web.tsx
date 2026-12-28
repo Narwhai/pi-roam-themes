@@ -1,111 +1,125 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
+import { command, pageHold, useCommand, useHeld } from "@earendil-works/pi-roam/v1/web";
+import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
+import { useLayoutEffect, useMemo } from "react";
+import { addFonts } from "./fonts.ts";
+import "./frame.module.css";
+import "./instrument.module.css";
+import "./square.module.css";
 import {
-	AutoAwesomeIcon,
-	command,
-	pageHold,
-	useAction,
-	useCommand,
-	useHeld,
-	useMessages,
-} from "@earendil-works/pi-roam/v1/web";
-import { CommandGroup, CommandItem, useCommandMenuQuery } from "@earendil-works/pi-roam/v1/web/commands";
-import {
-	PreferenceChoice,
-	type PreferenceControlProps,
-	preferenceView,
-	usePreference,
-} from "@earendil-works/pi-roam/v1/web/preferences";
-import { useLayoutEffect } from "react";
+	type Choices,
+	FONT_PROPERTIES,
+	FONT_ROLES,
+	Fonts,
+	type Look,
+	lookOf,
+	Palette,
+	REMEMBERED,
+	Style,
+} from "./look.ts";
 import { messages } from "./messages.ts";
-import { cacheKey, Palette, palettes } from "./palette.ts";
-import { themesPlugin } from "./plugin.ts";
-import styles from "./themes.module.css";
+import {
+	ChangeFont,
+	ChangePalette,
+	ChangeStyle,
+	FontMenu,
+	FontRow,
+	PaletteMenu,
+	PaletteRow,
+	StyleMenu,
+	StyleRow,
+} from "./pickers.tsx";
 
-const changePalette = {
-	id: themesPlugin.id("change-palette"),
-	title: messages.message("palette"),
-	icon: AutoAwesomeIcon,
-};
+const CURRENT = ["current"] as const;
 
-const choices = palettes.map((id) => ({
-	id,
-	Swatch: () => <span aria-hidden="true" className={styles.swatch} data-roman-palette={id} />,
-}));
-
-function PaletteMenu() {
-	const [value, set] = usePreference(Palette);
-	const { t } = useMessages(messages);
-	const query = useCommandMenuQuery().trim().toLowerCase();
-	const action = useAction();
-	return (
-		<CommandGroup title={changePalette.title}>
-			{choices
-				.filter(({ id }) => t(id).toLowerCase().includes(query))
-				.map(({ id, Swatch }) => (
-					<CommandItem
-						key={id}
-						icon={Swatch}
-						title={t(id)}
-						hint={id === value ? t("current") : undefined}
-						onPick={() => action.run((ctx) => set(id, ctx))}
-					/>
-				))}
-		</CommandGroup>
-	);
-}
-
-function PalettePicker(props: PreferenceControlProps) {
-	const [value, set] = usePreference(Palette);
-	const { t } = useMessages(messages);
-	return (
-		<PreferenceChoice
-			{...props}
-			data={{ "data-preference-choice": Palette.name }}
-			onPick={set}
-			options={palettes.map((id) => ({ value: id, label: t(id) }))}
-			value={value}
-		/>
-	);
-}
-
-const current = ["current"] as const;
-
-function PaletteHold() {
-	useCommand(changePalette, () => ({ page: <PaletteMenu /> }));
-	// Unlike the picker, distinguish loading from Default. Keep the last palette during reconnects.
-	const hold = useHeld(MyPreferences, { key: Palette.name }, current);
+/** A preference once it is known: loading is not its default, and a lost connection keeps what shows. */
+function useLive<T extends string>(preference: Parameters<typeof readPreferenceValue<T>>[0]): T | undefined {
+	const hold = useHeld(MyPreferences, { key: preference.name }, CURRENT);
 	const saved = hold.kind === "ready" ? hold.held.data.current : undefined;
-	const live = saved === undefined ? undefined : readPreferenceValue(Palette, saved);
+	return saved === undefined ? undefined : readPreferenceValue(preference, saved);
+}
+
+function show(look: Look): void {
+	const root = document.documentElement;
+	const set = (name: "romanStyle" | "romanPalette", value: string | undefined) => {
+		if (value === undefined) delete root.dataset[name];
+		else root.dataset[name] = value;
+	};
+	set("romanStyle", look.style);
+	set("romanPalette", look.palette);
+	for (const role of FONT_ROLES) {
+		const value = look[role];
+		if (value === undefined) root.style.removeProperty(FONT_PROPERTIES[role]);
+		else root.style.setProperty(FONT_PROPERTIES[role], value);
+	}
+	// Terminals read the page's colors anew when its scheme is set, also to what it was.
+	const scheme = root.dataset.colorScheme;
+	root.dataset.colorScheme = scheme ?? "light";
+	if (scheme === undefined) delete root.dataset.colorScheme;
+}
+
+function LookHold() {
+	useCommand(ChangeStyle, () => ({ page: <StyleMenu /> }));
+	useCommand(ChangePalette, () => ({ page: <PaletteMenu /> }));
+	useCommand(ChangeFont.ui, () => ({ page: <FontMenu use="ui" /> }));
+	useCommand(ChangeFont.heading, () => ({ page: <FontMenu use="heading" /> }));
+	useCommand(ChangeFont.chat, () => ({ page: <FontMenu use="chat" /> }));
+	useCommand(ChangeFont.code, () => ({ page: <FontMenu use="code" /> }));
+	const style = useLive(Style);
+	const palette = useLive(Palette);
+	const ui = useLive(Fonts.ui);
+	const heading = useLive(Fonts.heading);
+	const chat = useLive(Fonts.chat);
+	const code = useLive(Fonts.code);
+	const look = useMemo(() => {
+		if ([style, palette, ui, heading, chat, code].includes(undefined)) return undefined;
+		// Just checked: none is undefined.
+		return lookOf({ style, palette, fonts: { ui, heading, chat, code } } as Choices);
+	}, [style, palette, ui, heading, chat, code]);
+	useLayoutEffect(addFonts, []);
 	useLayoutEffect(() => {
-		if (live === undefined) return;
-		const { dataset } = document.documentElement;
-		if (live === Palette.default) delete dataset.romanPalette;
-		else dataset.romanPalette = live;
+		if (look === undefined) return;
+		show(look);
 		try {
-			if (live === Palette.default) localStorage.removeItem(cacheKey);
-			else localStorage.setItem(cacheKey, live);
+			if (Object.keys(look).length === 0) localStorage.removeItem(REMEMBERED);
+			else localStorage.setItem(REMEMBERED, JSON.stringify(look));
 		} catch {
-			// A blocked or full cache doesn't affect the saved preference.
+			// A blocked or full cache doesn't affect the saved preferences.
 		}
-	}, [live]);
-	useLayoutEffect(
-		() => () => {
-			delete document.documentElement.dataset.romanPalette;
-		},
-		[],
-	);
+	}, [look]);
+	useLayoutEffect(() => () => show({}), []);
 	return null;
 }
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
-	command(self, changePalette);
-	pageHold(self, PaletteHold);
+	pageHold(self, LookHold);
+	const group = messages.message("appearance");
+	command(self, ChangeStyle);
+	command(self, ChangePalette);
+	preferenceView(self, {
+		preference: Style,
+		title: ChangeStyle.title,
+		description: messages.message("styleAbout"),
+		group,
+		component: StyleRow,
+	});
 	preferenceView(self, {
 		preference: Palette,
-		title: messages.message("palette"),
-		group: messages.message("appearance"),
-		component: PalettePicker,
+		title: ChangePalette.title,
+		description: messages.message("paletteAbout"),
+		group,
+		component: PaletteRow,
 	});
+	for (const role of FONT_ROLES) {
+		command(self, ChangeFont[role]);
+		preferenceView(self, {
+			preference: Fonts[role],
+			title: ChangeFont[role].title,
+			...(role === "code" ? { description: messages.message("codeFontAbout") } : {}),
+			group,
+			component: FontRow[role],
+		});
+	}
 });

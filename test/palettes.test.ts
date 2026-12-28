@@ -27,12 +27,12 @@ it("switches from Preferences and Commands, follows Theme, persists per account 
 		const theme = row("pi.chrome.theme");
 		const pick = async (control: typeof palette, label: string) => {
 			await control.click();
-			await page.getByText(label, { exact: true }).click();
+			await page.locator("[role^=menuitem]").getByText(label, { exact: true }).click();
 			await control.getByText(label, { exact: true }).waitFor();
 		};
 		const canvas = (color: string) =>
 			page.waitForFunction((expected) => getComputedStyle(document.body).backgroundColor === expected, color);
-		await palette.getByText("Default").waitFor();
+		await palette.getByText("Default", { exact: true }).waitFor();
 		const stock = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 		await pick(palette, "Iris");
 		await canvas("rgb(248, 248, 255)");
@@ -45,9 +45,9 @@ it("switches from Preferences and Commands, follows Theme, persists per account 
 		await pick(theme, "Dark");
 		await canvas("rgb(16, 15, 15)");
 		// Even with stale browser data, the saved preference wins after reconnecting.
-		const key = "roman.themes.remembered-palette";
-		assert.equal(await page.evaluate((k) => localStorage.getItem(k), key), "flexoki");
-		await page.evaluate((k) => localStorage.setItem(k, "iris"), key);
+		const key = "roman.themes.remembered-look";
+		assert.equal(await page.evaluate((k) => localStorage.getItem(k), key), '{"palette":"flexoki"}');
+		await page.evaluate((k) => localStorage.setItem(k, '{"palette":"iris"}'), key);
 		await page.reload();
 		await palette.getByText("Flexoki").waitFor();
 		await canvas("rgb(16, 15, 15)");

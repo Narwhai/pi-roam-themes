@@ -3,6 +3,6 @@
 	"name": "roman.themes",
 	"version": "0.1.0",
 	"title": "Themes",
-	"description": "Personal color palettes for Pi Roam that follow System, Light and Dark.",
+	"description": "Styles, color palettes and fonts for all of Pi Roam, each chosen by itself.",
 	"requires": ["pi.preferences", "pi.chrome", "pi.commands"]
 }
